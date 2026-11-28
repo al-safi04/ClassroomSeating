@@ -42,6 +42,18 @@ public class SeatingFormatterTests
         Assert.Equal(Normalize(SampleSeating), Normalize(actual));
     }
 
+    [Fact]
+    public void FormatSeating_MaxColumns_FitsA120CharacterConsole()
+    {
+        var classroom = new Classroom(2, SeatingFormatter.MaxColumns);
+        classroom.AddStudent(new Student(1, "Abdulrahman Saleh", 150, true));
+
+        string[] lines = Normalize(SeatingFormatter.FormatSeating(classroom.Arrange())).Split('\n');
+
+        Assert.Equal(7, SeatingFormatter.MaxColumns);
+        Assert.Equal(111, lines.Max(line => line.Length));
+    }
+
     [Theory]
     [InlineData("Lina", "Lina")]
     [InlineData("Abcdefghijkl", "Abcdefghijkl")]

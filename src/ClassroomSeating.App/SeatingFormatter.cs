@@ -7,8 +7,11 @@ namespace ClassroomSeating.App;
 /// <summary>Turns a classroom and its seating into plain ASCII text tables.</summary>
 public static class SeatingFormatter
 {
-    /// <summary>Widest classroom the text view supports.</summary>
-    public const int MaxColumns = 8;
+    /// <summary>
+    /// Widest classroom the text view supports: 7 columns are 111 characters wide,
+    /// which fits a standard 120-character console window.
+    /// </summary>
+    public const int MaxColumns = 7;
 
     /// <summary>Inner width of one seat cell.</summary>
     public const int CellWidth = 12;

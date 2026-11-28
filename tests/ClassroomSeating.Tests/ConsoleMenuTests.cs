@@ -79,11 +79,11 @@ public class ConsoleMenuTests
     }
 
     [Fact]
-    public void SetSize_ColumnsAboveEight_AreRejected()
+    public void SetSize_ColumnsAboveSeven_AreRejected()
     {
-        (ConsoleMenu menu, string output) = Run("1", "3", "9", "0", "abc", "5", "0");
+        (ConsoleMenu menu, string output) = Run("1", "3", "8", "0", "abc", "5", "0");
 
-        Assert.Contains("Error: Please enter a whole number from 1 to 8.", output, StringComparison.Ordinal);
+        Assert.Contains("Error: Please enter a whole number from 1 to 7.", output, StringComparison.Ordinal);
         Assert.Equal(3, menu.Classroom.Rows);
         Assert.Equal(5, menu.Classroom.Columns);
     }
@@ -104,7 +104,7 @@ public class ConsoleMenuTests
         string longName = new('a', 31);
         (ConsoleMenu menu, string output) = Run(
             "9", "abc", "",                                   // bad menu choices
-            "1", "0", "-3", "1000000000000", "2", "x", "8",   // size: bad rows, bad columns
+            "1", "0", "-3", "1000000000000", "2", "x", "7",   // size: bad rows, bad columns
             "3",                                              // remove with no students
             "2", "zero", "0", "7",                            // add: bad ids
             "", "Ali2", longName, "Mary-Jane O'Neil",         // bad names
@@ -125,7 +125,7 @@ public class ConsoleMenuTests
         Assert.Contains("Error: No student with Id 99.", output, StringComparison.Ordinal);
 
         Assert.Equal(2, menu.Classroom.Rows);
-        Assert.Equal(8, menu.Classroom.Columns);
+        Assert.Equal(7, menu.Classroom.Columns);
         Assert.Equal(
             [new Student(7, "Mary-Jane O'Neil", 150, true), new Student(8, "Sara", 140, false)],
             menu.Classroom.Students);
