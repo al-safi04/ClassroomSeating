@@ -122,9 +122,11 @@ The app shows a numbered menu. Choose 6 to load the sample data, then 4 to show 
 
 `samples/students.csv` has 32 students. The default classroom is 4x4 (16 seats), so resize it first:
 
-1. Choose 1 (Set classroom size) and enter 5 rows and 7 columns (35 seats).
+1. Choose 1 (Set classroom size) and enter 5 rows and 6 columns (30 seats).
 2. Choose 7 (Import students from CSV) and enter `samples/students.csv`.
 3. Choose 4 (Show seating).
+
+The 2 tallest normal students are listed as unseated.
 
 If the classroom is too small, the extra students are listed as unseated.
 
@@ -197,12 +199,11 @@ docs/
 ## Known limitations
 
 1. Front corner seats see the board at an angle.
-2. A tall special student on an edge can block the student behind them in the same edge column.
+2. A tall special student on an edge can block the student behind them in the same column. That seat
+   gets the tallest normal student of its row, but they can still be shorter than the special student.
+   This is the cost of giving special students front seats.
 3. When special students exceed the edge seats, they move to inner columns.
-4. A normal student behind a special student is the tallest normal of that row, but can still be
-   shorter than the special student in front. Rows are filled by height first. This is the cost
-   of giving special students front seats.
-5. The console view supports up to 7 columns (111 characters, fits a 120-wide window). The core library has no limit.
+4. The console view supports up to 7 columns (111 characters, fits a 120-wide window). The core library has no limit.
 
 ## Future work
 
