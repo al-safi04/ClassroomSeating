@@ -133,9 +133,27 @@ public sealed class ConsoleMenu
 
     private void LoadSample()
     {
+        if (!ConfirmReplace())
+        {
+            return;
+        }
+
         Classroom = SampleData.CreateClassroom();
         _output.WriteLine(
             $"Loaded sample data: {SampleData.Rows} x {SampleData.Columns} classroom, {Classroom.Students.Count} students.");
+    }
+
+    // Asks before existing students are replaced. Returns true when there is nothing to replace.
+    private bool ConfirmReplace()
+    {
+        int count = Classroom.Students.Count;
+        if (count == 0 || ReadYesNo($"This will replace {count} students. Continue? (y/n): "))
+        {
+            return true;
+        }
+
+        _output.WriteLine("Cancelled. Nothing was changed.");
+        return false;
     }
 
     private int ReadInt(string prompt, int min, int max)

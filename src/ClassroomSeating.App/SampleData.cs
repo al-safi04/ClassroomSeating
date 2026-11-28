@@ -1,4 +1,6 @@
-namespace ClassroomSeating.Core;
+using ClassroomSeating.Core;
+
+namespace ClassroomSeating.App;
 
 /// <summary>The 4x4 example class: 5 special and 11 normal students.</summary>
 public static class SampleData

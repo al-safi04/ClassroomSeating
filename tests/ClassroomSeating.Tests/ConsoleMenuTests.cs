@@ -46,8 +46,36 @@ public class ConsoleMenuTests
     {
         (_, string output) = Run("6", "5", "0");
 
-        Assert.Contains("  1   Lina                            140 cm  SPECIAL  R1C1\n", output, StringComparison.Ordinal);
-        Assert.Contains("  16  Faris                           178 cm  Normal   R4C4\n", output, StringComparison.Ordinal);
+        Assert.Contains("  1   Lina    140 cm  SPECIAL  R1C1\n", output, StringComparison.Ordinal);
+        Assert.Contains("  16  Faris   178 cm  Normal   R4C4\n", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LoadSample_EmptyClassroom_DoesNotAsk()
+    {
+        (ConsoleMenu menu, string output) = Run("6", "0");
+
+        Assert.DoesNotContain("This will replace", output, StringComparison.Ordinal);
+        Assert.Equal(16, menu.Classroom.Students.Count);
+    }
+
+    [Fact]
+    public void LoadSample_WithStudents_AnswerNoKeepsThem()
+    {
+        (ConsoleMenu menu, string output) = Run("2", "99", "Ali", "150", "n", "6", "n", "0");
+
+        Assert.Contains("This will replace 1 students. Continue? (y/n): ", output, StringComparison.Ordinal);
+        Assert.Contains("Cancelled. Nothing was changed.", output, StringComparison.Ordinal);
+        Assert.Equal([new Student(99, "Ali", 150, false)], menu.Classroom.Students);
+    }
+
+    [Fact]
+    public void LoadSample_WithStudents_AnswerYesReplacesThem()
+    {
+        (ConsoleMenu menu, _) = Run("2", "99", "Ali", "150", "n", "6", "y", "0");
+
+        Assert.Equal(16, menu.Classroom.Students.Count);
+        Assert.False(menu.Classroom.Contains(99));
     }
 
     [Fact]

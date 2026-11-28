@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text;
+using ClassroomSeating.Core;
 
-namespace ClassroomSeating.Core;
+namespace ClassroomSeating.App;
 
 /// <summary>Turns a classroom and its seating into plain ASCII text tables.</summary>
 public static class SeatingFormatter
@@ -105,7 +106,10 @@ public static class SeatingFormatter
         return text.ToString();
     }
 
-    /// <summary>Renders all students sorted by id with their seat ("R1C2" or "Unseated").</summary>
+    /// <summary>
+    /// Renders all students sorted by id with their seat ("R1C2" or "Unseated").
+    /// The Name column is as wide as the longest name (at least as wide as "Name").
+    /// </summary>
     public static string FormatStudentList(IReadOnlyList<Student> students, SeatingResult result)
     {
         ArgumentNullException.ThrowIfNull(students);
@@ -130,19 +134,21 @@ public static class SeatingFormatter
         Student[] byId = [.. students];
         HybridSort.Sort(byId.AsSpan(), IdComparer.Instance);
 
-        int idWidth = 2;
+        int idWidth = "Id".Length;
+        int nameWidth = "Name".Length;
         foreach (Student student in byId)
         {
             idWidth = Math.Max(idWidth, student.Id.ToString(CultureInfo.InvariantCulture).Length);
+            nameWidth = Math.Max(nameWidth, student.Name.Length);
         }
 
         var text = new StringBuilder();
-        AppendListRow(text, idWidth, "Id", "Name", "Height", "Type", "Seat");
-        AppendListRow(text, idWidth, new string('-', idWidth), new string('-', StudentRules.MaxNameLength),
+        AppendListRow(text, idWidth, nameWidth, "Id", "Name", "Height", "Type", "Seat");
+        AppendListRow(text, idWidth, nameWidth, new string('-', idWidth), new string('-', nameWidth),
             "------", "-------", "--------");
         foreach (Student student in byId)
         {
-            AppendListRow(text, idWidth, student.Id.ToString(CultureInfo.InvariantCulture),
+            AppendListRow(text, idWidth, nameWidth, student.Id.ToString(CultureInfo.InvariantCulture),
                 student.Name, $"{student.HeightCm} cm", TypeLabel(student),
                 seatById.TryGetValue(student.Id, out string? seat) ? seat : "Unseated");
         }
@@ -154,11 +160,11 @@ public static class SeatingFormatter
     private static void AppendCell(StringBuilder line, string content) =>
         line.Append(' ').Append(content.PadRight(CellWidth)).Append(" |");
 
-    private static void AppendListRow(StringBuilder text, int idWidth, string id, string name, string height,
-        string type, string seat)
+    private static void AppendListRow(StringBuilder text, int idWidth, int nameWidth, string id, string name,
+        string height, string type, string seat)
     {
         text.Append("  ").Append(id.PadRight(idWidth)).Append("  ")
-            .Append(name.PadRight(StudentRules.MaxNameLength)).Append("  ")
+            .Append(name.PadRight(nameWidth)).Append("  ")
             .Append(height.PadRight(6)).Append("  ")
             .Append(type.PadRight(7)).Append("  ")
             .AppendLine(seat);

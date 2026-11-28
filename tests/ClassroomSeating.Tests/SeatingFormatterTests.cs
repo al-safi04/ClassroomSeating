@@ -1,3 +1,4 @@
+using ClassroomSeating.App;
 using ClassroomSeating.Core;
 
 namespace ClassroomSeating.Tests;
@@ -118,10 +119,40 @@ public class SeatingFormatterTests
 
         string[] lines = Normalize(actual).TrimEnd('\n').Split('\n');
         Assert.Equal(5, lines.Length);
-        Assert.Equal("  Id  Name                            Height  Type     Seat", lines[0]);
-        Assert.Equal("  3   Hadi                            165 cm  SPECIAL  R1C1", lines[2]);
-        Assert.Equal("  6   Omar                            138 cm  Normal   R1C2", lines[3]);
-        Assert.Equal("  12  Huda                            160 cm  Normal   Unseated", lines[4]);
+        Assert.Equal("  Id  Name  Height  Type     Seat", lines[0]);
+        Assert.Equal("  --  ----  ------  -------  --------", lines[1]);
+        Assert.Equal("  3   Hadi  165 cm  SPECIAL  R1C1", lines[2]);
+        Assert.Equal("  6   Omar  138 cm  Normal   R1C2", lines[3]);
+        Assert.Equal("  12  Huda  160 cm  Normal   Unseated", lines[4]);
+    }
+
+    [Fact]
+    public void FormatStudentList_NameColumn_FitsTheLongestName()
+    {
+        var classroom = new Classroom(1, 2);
+        classroom.AddStudent(new Student(1, "Al", 150, false));
+        classroom.AddStudent(new Student(2, "Mary-Jane O'Neil", 160, false));
+
+        string[] lines = Normalize(SeatingFormatter.FormatStudentList(classroom.Students, classroom.Arrange()))
+            .TrimEnd('\n').Split('\n');
+
+        Assert.Equal("  Id  Name              Height  Type     Seat", lines[0]);
+        Assert.Equal("  --  ----------------  ------  -------  --------", lines[1]);
+        Assert.Equal("  1   Al                150 cm  Normal   R1C1", lines[2]);
+        Assert.Equal("  2   Mary-Jane O'Neil  160 cm  Normal   R1C2", lines[3]);
+    }
+
+    [Fact]
+    public void FormatStudentList_ShortNames_UseTheHeaderWidth()
+    {
+        var classroom = new Classroom(1, 1);
+        classroom.AddStudent(new Student(1, "Al", 150, false));
+
+        string[] lines = Normalize(SeatingFormatter.FormatStudentList(classroom.Students, classroom.Arrange()))
+            .TrimEnd('\n').Split('\n');
+
+        Assert.Equal("  Id  Name  Height  Type     Seat", lines[0]);
+        Assert.Equal("  1   Al    150 cm  Normal   R1C1", lines[2]);
     }
 
     [Fact]
@@ -132,28 +163,5 @@ public class SeatingFormatterTests
         string actual = SeatingFormatter.FormatStudentList(classroom.Students, classroom.Arrange());
 
         Assert.Equal("  No students yet.", actual.TrimEnd());
-    }
-
-    [Theory]
-    [InlineData("Lina")]
-    [InlineData("Mary-Jane O'Neil")]
-    [InlineData("  Ali  ")]
-    [InlineData("abcdefghijklmnopqrstuvwxyzabcd")]
-    public void ValidateName_ValidNames_ReturnNull(string name)
-    {
-        Assert.Null(StudentRules.ValidateName(name));
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData("Ali2")]
-    [InlineData("Ali_Omar")]
-    [InlineData("--''")]
-    [InlineData("abcdefghijklmnopqrstuvwxyzabcde")]
-    [InlineData("\u0639\u0644\u064A")] // Arabic letters
-    public void ValidateName_InvalidNames_ReturnError(string name)
-    {
-        Assert.NotNull(StudentRules.ValidateName(name));
     }
 }

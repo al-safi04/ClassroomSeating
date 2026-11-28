@@ -1,3 +1,4 @@
+using ClassroomSeating.App;
 using ClassroomSeating.Core;
 
 namespace ClassroomSeating.Tests;
