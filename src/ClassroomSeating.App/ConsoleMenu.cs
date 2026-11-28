@@ -45,8 +45,9 @@ public sealed class ConsoleMenu
                     case "4": _output.Write(SeatingFormatter.FormatSeating(Classroom.Arrange())); break;
                     case "5": _output.Write(SeatingFormatter.FormatStudentList(Classroom.Students, Classroom.Arrange())); break;
                     case "6": LoadSample(); break;
+                    case "7": ImportCsv(); break;
                     case "0": _output.WriteLine("Goodbye."); return;
-                    default: Error("Please choose a number from 0 to 6."); break;
+                    default: Error("Please choose a number from 0 to 7."); break;
                 }
                 _output.WriteLine();
             }
@@ -69,6 +70,7 @@ public sealed class ConsoleMenu
         _output.WriteLine("4. Show seating");
         _output.WriteLine("5. List students");
         _output.WriteLine("6. Load sample data");
+        _output.WriteLine("7. Import students from CSV");
         _output.WriteLine("0. Exit");
     }
 
@@ -141,6 +143,94 @@ public sealed class ConsoleMenu
         Classroom = SampleData.CreateClassroom();
         _output.WriteLine(
             $"Loaded sample data: {SampleData.Rows} x {SampleData.Columns} classroom, {Classroom.Students.Count} students.");
+    }
+
+    private void ImportCsv()
+    {
+        string path = ReadLine("CSV file path: ").Trim();
+        if (path.Length >= 2 && path[0] == '"' && path[^1] == '"')
+        {
+            path = path[1..^1].Trim(); // Windows "Copy as path" adds quotes
+        }
+        if (path.Length == 0)
+        {
+            Error("No path given.");
+            return;
+        }
+        if (Directory.Exists(path))
+        {
+            Error($"\"{path}\" is a folder, not a file.");
+            return;
+        }
+        if (!File.Exists(path))
+        {
+            Error($"File not found: {path}");
+            return;
+        }
+
+        CsvReadResult result;
+        try
+        {
+            using var reader = new StreamReader(path, detectEncodingFromByteOrderMarks: true);
+            result = StudentCsvReader.Read(reader);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Error($"The file cannot be read: {ex.Message}");
+            return;
+        }
+
+        if (result.FileError is string fileError)
+        {
+            Error(fileError);
+            return;
+        }
+
+        foreach (CsvLineError error in result.Errors)
+        {
+            _output.WriteLine($"Line {error.LineNumber}: {error.Message}");
+        }
+        int valid = result.Students.Count;
+        if (valid == 0)
+        {
+            Error("No valid students in the file. Nothing was changed.");
+            return;
+        }
+
+        if (result.Errors.Count > 0)
+        {
+            if (Classroom.Students.Count > 0)
+            {
+                _output.WriteLine($"Note: the {Classroom.Students.Count} current students will be replaced.");
+            }
+            if (!ReadYesNo($"{valid} valid students, {result.Errors.Count} lines skipped. Import? (y/n): "))
+            {
+                _output.WriteLine("Cancelled. Nothing was changed.");
+                return;
+            }
+        }
+        else
+        {
+            _output.WriteLine($"{valid} valid students found.");
+            if (!ConfirmReplace())
+            {
+                return;
+            }
+        }
+
+        var classroom = new Classroom(Classroom.Rows, Classroom.Columns);
+        foreach (Student student in result.Students)
+        {
+            classroom.AddStudent(student);
+        }
+        Classroom = classroom;
+        _output.WriteLine($"Imported {valid} students. Seating rebuilt.");
+        if (valid > Classroom.Capacity)
+        {
+            _output.WriteLine(
+                $"Classroom is {Classroom.Rows}x{Classroom.Columns} ({Classroom.Capacity} seats) for {valid} students. "
+                + "Use option 1 to resize.");
+        }
     }
 
     // Asks before existing students are replaced. Returns true when there is nothing to replace.

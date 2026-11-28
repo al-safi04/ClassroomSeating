@@ -115,7 +115,7 @@ public class ConsoleMenuTests
             "0");
 
         Assert.EndsWith("Goodbye.\n", output, StringComparison.Ordinal);
-        Assert.Contains("Error: Please choose a number from 0 to 6.", output, StringComparison.Ordinal);
+        Assert.Contains("Error: Please choose a number from 0 to 7.", output, StringComparison.Ordinal);
         Assert.Contains("Error: There are no students to remove.", output, StringComparison.Ordinal);
         Assert.Contains("Error: Name may contain only English letters", output, StringComparison.Ordinal);
         Assert.Contains("Error: Name must be at most 30 characters.", output, StringComparison.Ordinal);
