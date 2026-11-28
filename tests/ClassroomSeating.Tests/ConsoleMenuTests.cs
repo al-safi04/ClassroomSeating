@@ -47,7 +47,7 @@ public class ConsoleMenuTests
         (_, string output) = Run("6", "5", "0");
 
         Assert.Contains("  1   Lina    140 cm  SPECIAL  R1C1\n", output, StringComparison.Ordinal);
-        Assert.Contains("  16  Faris   178 cm  Normal   R4C4\n", output, StringComparison.Ordinal);
+        Assert.Contains("  16  Faris   178 cm  Normal   R4C1\n", output, StringComparison.Ordinal);
     }
 
     [Fact]

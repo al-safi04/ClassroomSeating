@@ -22,8 +22,8 @@ public class SeatingFormatterTests
              | 180 cm       | 155 cm       | 158 cm       | 160 cm       |
              | SPECIAL   #5 | Normal   #10 | Normal   #11 | Normal   #12 |
              +--------------+--------------+--------------+--------------+
-          R4 | Tariq        | Rana         | Sami         | Faris        |
-             | 162 cm       | 168 cm       | 175 cm       | 178 cm       |
+          R4 | Faris        | Tariq        | Rana         | Sami         |
+             | 178 cm       | 162 cm       | 168 cm       | 175 cm       |
              | Normal   #13 | Normal   #14 | Normal   #15 | Normal   #16 |
              +--------------+--------------+--------------+--------------+
 

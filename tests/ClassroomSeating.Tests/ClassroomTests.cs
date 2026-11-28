@@ -55,10 +55,86 @@ public class ClassroomTests
                 "S140 | N138 | N147 | S145",
                 "S165 | N150 | N152 | S172",
                 "S180 | N155 | N158 | N160",
-                "N162 | N168 | N175 | N178",
+                "N178 | N162 | N168 | N175",
             ],
             Layout(result));
         Assert.Empty(result.Unseated);
+    }
+
+    [Fact]
+    public void Arrange_SampleCsvFiveBySix_TallestNormalsSitBehindSpecials()
+    {
+        var classroom = new Classroom(5, 6);
+        using (var reader = new StreamReader(StudentCsvReaderTests.RepoFile(Path.Combine("samples", "students.csv"))))
+        {
+            foreach (Student student in StudentCsvReader.Read(reader).Students)
+            {
+                classroom.AddStudent(student);
+            }
+        }
+
+        string[] layout = Layout(classroom.Arrange());
+
+        Assert.Equal("N167 | N155 | N157 | N160 | N163 | N168", layout[3]);
+    }
+
+    [Fact]
+    public void Arrange_TwoSpecialsInFront_TallestNormalBehindTallestSpecial()
+    {
+        SeatingResult result = CreateClass(2, 3, "S150", "S170", "N140", "N160", "N165", "N155").Arrange();
+
+        Assert.Equal(["S150 | N140 | S170", "N160 | N155 | N165"], Layout(result));
+        Assert.Equal(new[,] { { 1, 3, 2 }, { 4, 5, 6 } }, result.Order);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void Arrange_RandomClassrooms_RowsStayOrderedAndTallestSitBehindSpecials(int seed)
+    {
+        var random = new Random(seed);
+        for (int round = 0; round < 200; round++)
+        {
+            var classroom = new Classroom(random.Next(1, 9), random.Next(1, 9));
+            int count = random.Next(0, classroom.Capacity + 5);
+            for (int id = 1; id <= count; id++)
+            {
+                classroom.AddStudent(new Student(id, $"S{id}", random.Next(120, 200), random.Next(4) == 0));
+            }
+
+            SeatingResult result = classroom.Arrange();
+            Student?[,] seats = result.Seats;
+
+            int? previousRowTallest = null;
+            for (int r = 0; r < classroom.Rows; r++)
+            {
+                var behind = new List<int>();
+                var others = new List<int>();
+                for (int c = 0; c < classroom.Columns; c++)
+                {
+                    if (seats[r, c] is not { IsSpecialCase: false } student) continue;
+                    bool isBehindSpecial = r > 0 && seats[r - 1, c] is { IsSpecialCase: true };
+                    (isBehindSpecial ? behind : others).Add(student.HeightCm);
+                }
+                if (behind.Count + others.Count == 0) continue;
+
+                int shortest = behind.Concat(others).Min();
+                int tallest = behind.Concat(others).Max();
+                if (previousRowTallest is int before)
+                {
+                    Assert.True(before <= shortest, $"seed {seed}, round {round}, row {r}: row order broken");
+                }
+                previousRowTallest = tallest;
+
+                if (behind.Count > 0 && others.Count > 0)
+                {
+                    Assert.True(behind.Min() >= others.Max(), $"seed {seed}, round {round}, row {r}: behind-special rule broken");
+                }
+            }
+        }
     }
 
     [Fact]
@@ -111,7 +187,7 @@ public class ClassroomTests
     {
         SeatingResult result = CreateClass(2, 2, "N170", "S150", "N140", "N160").Arrange();
 
-        Assert.Equal(["S150 | N140", "N160 | N170"], Layout(result));
+        Assert.Equal(["S150 | N140", "N170 | N160"], Layout(result));
         Assert.Empty(result.Unseated);
     }
 
@@ -129,7 +205,7 @@ public class ClassroomTests
     {
         SeatingResult result = CreateClass(2, 2, "N170", "S150", "N140", "N180", "N160", "N145").Arrange();
 
-        Assert.Equal(["S150 | N140", "N145 | N160"], Layout(result));
+        Assert.Equal(["S150 | N140", "N160 | N145"], Layout(result));
         Assert.Equal(["N170", "N180"], Unseated(result));
     }
 

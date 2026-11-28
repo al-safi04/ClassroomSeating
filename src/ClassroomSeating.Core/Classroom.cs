@@ -82,8 +82,11 @@ public sealed class Classroom
     /// <remarks>
     /// Special students take the edge columns first (row by row, left then right), moving one column
     /// inward on each side when the edges are full. Normal students then fill every remaining seat
-    /// row by row from the front, left to right. Both groups are seated shortest first.
-    /// Each seat also gets its placement order: specials are #1..#k, normals continue from #k+1.
+    /// row by row from the front, shortest first, so each row gets the next shortest normals.
+    /// Inside a row, the seats directly behind a special student get the tallest normals of that row
+    /// (the tallest normal behind the tallest special); the other normals fill the rest left to right.
+    /// Each seat also gets its placement order: specials are #1..#k, normals continue from #k+1
+    /// row by row, left to right.
     /// </remarks>
     public SeatingResult Arrange()
     {
@@ -115,15 +118,46 @@ public sealed class Classroom
         }
 
         next = 0;
+        var used = new List<int>(Columns);
+        var behindSpecial = new List<int>(Columns);
         for (int row = 0; row < Rows && next < normalSorted.Length; row++)
         {
-            for (int column = 0; column < Columns && next < normalSorted.Length; column++)
+            // The row takes the next shortest normals, one per empty seat from the left.
+            used.Clear();
+            behindSpecial.Clear();
+            for (int column = 0; column < Columns && used.Count < normalSorted.Length - next; column++)
+            {
+                if (seats[row, column] is not null) continue;
+                used.Add(column);
+                if (row > 0 && seats[row - 1, column] is { IsSpecialCase: true })
+                {
+                    behindSpecial.Add(column);
+                }
+            }
+
+            // Seats behind a special get the tallest normals of the row; the tallest special gets the tallest normal.
+            int[] behindOrder = [.. behindSpecial];
+            HybridSort.Sort(behindOrder.AsSpan(), Comparer<int>.Create(
+                (a, b) => StudentComparer.Instance.Compare(seats[row - 1, b]!.Value, seats[row - 1, a]!.Value)));
+            int tallest = next + used.Count - 1;
+            foreach (int column in behindOrder)
+            {
+                seats[row, column] = normalSorted[tallest--];
+            }
+
+            // The rest of the row is filled left to right, shortest first.
+            foreach (int column in used)
             {
                 if (seats[row, column] is null)
                 {
                     seats[row, column] = normalSorted[next++];
-                    order[row, column] = ++placed;
                 }
+            }
+            next += behindOrder.Length;
+
+            foreach (int column in used)
+            {
+                order[row, column] = ++placed;
             }
         }
         for (; next < normalSorted.Length; next++)
