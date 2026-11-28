@@ -15,23 +15,33 @@ public sealed class Classroom
     /// <exception cref="ArgumentOutOfRangeException">Rows or columns is not positive.</exception>
     public Classroom(int rows, int columns)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rows);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(columns);
-        Rows = rows;
-        Columns = columns;
+        Resize(rows, columns);
     }
 
     /// <summary>Number of seat rows (row 0 is the front).</summary>
-    public int Rows { get; }
+    public int Rows { get; private set; }
 
     /// <summary>Number of seat columns.</summary>
-    public int Columns { get; }
+    public int Columns { get; private set; }
 
     /// <summary>Total number of seats.</summary>
     public int Capacity => Rows * Columns;
 
     /// <summary>The students in the order they were added.</summary>
     public IReadOnlyList<Student> Students => _students;
+
+    /// <summary>Changes the seat matrix size. Students are kept; the next <see cref="Arrange"/> rebuilds the seating.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Rows or columns is not positive.</exception>
+    public void Resize(int rows, int columns)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rows);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(columns);
+        Rows = rows;
+        Columns = columns;
+    }
+
+    /// <summary>Returns true if a student with the given id exists.</summary>
+    public bool Contains(int id) => FindIndex(id) >= 0;
 
     /// <summary>Adds a student after validating name, height and id.</summary>
     /// <exception cref="ArgumentException">The name is empty or the id is already used.</exception>
@@ -73,6 +83,7 @@ public sealed class Classroom
     /// Special students take the edge columns first (row by row, left then right), moving one column
     /// inward on each side when the edges are full. Normal students then fill every remaining seat
     /// row by row from the front, left to right. Both groups are seated shortest first.
+    /// Each seat also gets its placement order: specials are #1..#k, normals continue from #k+1.
     /// </remarks>
     public SeatingResult Arrange()
     {
@@ -87,13 +98,16 @@ public sealed class Classroom
         Student[] normalSorted = SortByHeight(normal);
 
         var seats = new Student?[Rows, Columns];
+        var order = new int[Rows, Columns];
         var unseated = new List<Student>();
+        int placed = 0;
 
         int next = 0;
         foreach ((int row, int column) in EdgeSeatOrder())
         {
             if (next == specialSorted.Length) break;
             seats[row, column] = specialSorted[next++];
+            order[row, column] = ++placed;
         }
         for (; next < specialSorted.Length; next++)
         {
@@ -108,6 +122,7 @@ public sealed class Classroom
                 if (seats[row, column] is null)
                 {
                     seats[row, column] = normalSorted[next++];
+                    order[row, column] = ++placed;
                 }
             }
         }
@@ -116,7 +131,7 @@ public sealed class Classroom
             unseated.Add(normalSorted[next]);
         }
 
-        return new SeatingResult(seats, unseated);
+        return new SeatingResult(seats, order, unseated);
     }
 
     // Edge columns first, then one step inward on each side; each pair is walked front to back, left then right.

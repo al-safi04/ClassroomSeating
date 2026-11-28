@@ -61,6 +61,42 @@ public class ClassroomTests
     }
 
     [Fact]
+    public void Arrange_FourByFourExample_PlacementOrderIsSpecialsThenNormals()
+    {
+        SeatingResult result = SampleData.CreateClassroom().Arrange();
+
+        int[,] expected =
+        {
+            { 1, 6, 7, 2 },
+            { 3, 8, 9, 4 },
+            { 5, 10, 11, 12 },
+            { 13, 14, 15, 16 },
+        };
+        Assert.Equal(expected, result.Order);
+    }
+
+    [Fact]
+    public void Arrange_EmptySeats_HaveOrderZero()
+    {
+        SeatingResult result = CreateClass(2, 2, "N150", "S160").Arrange();
+
+        Assert.Equal(new[,] { { 1, 2 }, { 0, 0 } }, result.Order);
+    }
+
+    [Fact]
+    public void Resize_KeepsStudentsAndRebuilds()
+    {
+        Classroom classroom = CreateClass(2, 2, "N150", "N140", "S160");
+
+        classroom.Resize(1, 2);
+        SeatingResult result = classroom.Arrange();
+
+        Assert.Equal(["S160 | N140"], Layout(result));
+        Assert.Equal(["N150"], Unseated(result));
+        Assert.Equal(3, classroom.Students.Count);
+    }
+
+    [Fact]
     public void Arrange_EmptyClass_AllSeatsEmpty()
     {
         SeatingResult result = new Classroom(2, 3).Arrange();

@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ClassroomSeating.Core\ClassroomSeating.Core.csproj" />
+    <ProjectReference Include="..\..\src\ClassroomSeating.App\ClassroomSeating.App.csproj" />
   </ItemGroup>
 
 </Project>

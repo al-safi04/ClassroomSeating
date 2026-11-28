@@ -1,2 +1,4 @@
-// Console entry point. The menu and input handling are added in Batch 4.
-Console.WriteLine("Classroom Seating - setup only. Features are coming in later batches.");
+using ClassroomSeating.App;
+
+// Entry point: wire the menu to the real console. Piped input is echoed so the output reads like a session.
+new ConsoleMenu(Console.In, Console.Out, echoInput: Console.IsInputRedirected).Run();
